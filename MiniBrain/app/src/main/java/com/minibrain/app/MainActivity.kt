@@ -188,57 +188,138 @@ private fun HomeScreen(
     padding: PaddingValues, status: String, busy: Boolean, input: String, onInput: (String) -> Unit,
     latestReply: String?, memoryCount: Int, localReady: Boolean, onSend: () -> Unit
 ) {
-    Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(12.dp))
+    val scroll = androidx.compose.foundation.rememberScrollState()
+    Column(
+        Modifier.fillMaxSize().padding(padding)
+            .background(Brush.verticalGradient(listOf(Color(0xFF07111F), Color(0xFF0A1929), Color(0xFF07111F))))
+            .verticalScroll(scroll).padding(horizontal = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Spacer(Modifier.height(5.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Column {
-                Text("YOUR AI COMPANION", color = Muted, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                Text("سلام، من کنارتم.", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("مرکز فرماندهی", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                Text("MINI BRAIN  /  AUTONOMOUS CORE", color = Muted, fontSize = 9.sp, letterSpacing = 1.3.sp)
             }
-            Surface(color = Color(0xFF102C35), shape = RoundedCornerShape(30.dp)) {
-                Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(7.dp).background(if (localReady) Mint else Cyan, CircleShape))
-                    Spacer(Modifier.width(6.dp)); Text(if (localReady) "LOCAL CORE" else "STANDBY", color = Mint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Surface(color = Color(0xFF102B32), shape = RoundedCornerShape(50), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF276052))) {
+                Row(Modifier.padding(horizontal = 11.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(7.dp).background(if (busy) Cyan else Mint, CircleShape))
+                    Spacer(Modifier.width(7.dp))
+                    Text(if (busy) "در حال اجرا" else "هسته آماده", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                BrainAvatar(busy)
-                Spacer(Modifier.height(8.dp))
-                Text(if (busy) "دارم فکر می‌کنم..." else "MINI", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
-                Text("هوش همراه تو", color = Muted, fontSize = 12.sp)
-                Spacer(Modifier.height(16.dp))
-                Surface(color = Panel, shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF23445A))) {
-                    Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(if (busy) Icons.Default.AutoMode else Icons.Default.Sensors, null, tint = Cyan, modifier = Modifier.size(17.dp))
-                        Spacer(Modifier.width(8.dp)); Text(status, color = Color(0xFFB8C9D9), fontSize = 11.sp)
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            color = Color(0xFF102238),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF24445B))
+        ) {
+            Box {
+                Canvas(Modifier.matchParentSize()) {
+                    drawCircle(Brush.radialGradient(listOf(Color(0xFF1D7180).copy(alpha = .25f), Color.Transparent), Offset(size.width * .8f, size.height * .1f), size.width * .8f),
+                        size.width * .8f, Offset(size.width * .8f, size.height * .1f))
+                }
+                Column(Modifier.fillMaxWidth().padding(vertical = 17.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("NEURAL CORE", color = Cyan, fontSize = 9.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(2.dp))
+                    BrainAvatar(busy)
+                    Text(if (busy) "در حال تحلیل و تصمیم‌گیری" else "آماده برای دریافت هدف", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(5.dp))
+                    Text(status, color = Muted, fontSize = 10.sp, maxLines = 1)
+                    Spacer(Modifier.height(13.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        CorePill("PLAN", true)
+                        CorePill("ACT", busy)
+                        CorePill("LEARN", false)
                     }
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            InfoTile("حافظه", "$memoryCount مورد", Icons.Default.Memory, Modifier.weight(1f))
-            InfoTile("وضعیت", if (localReady) "فعال" else "آماده‌به‌کار", Icons.Default.Bolt, Modifier.weight(1f))
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MetricCard("حافظه بلندمدت", "$memoryCount", "ذخیره", Icons.Default.Memory, Modifier.weight(1f))
+            MetricCard("موتور محلی", if (localReady) "فعال" else "خاموش", if (localReady) "روی دستگاه" else "نیازمند راه‌اندازی", Icons.Default.Bolt, Modifier.weight(1f))
         }
+
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("شروع یک مأموریت", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("GOAL INPUT", color = Muted, fontSize = 9.sp, letterSpacing = 1.2.sp)
+            }
+            Surface(color = Color(0xFF101F32), shape = RoundedCornerShape(22.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF29465D))) {
+                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = input, onValueChange = onInput, modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("هدفت را بنویس؛ برنامه‌ریزی با هسته مرکزی...", color = Muted, fontSize = 12.sp) },
+                        minLines = 2, maxLines = 4, colors = brainFieldColors(), shape = RoundedCornerShape(16.dp)
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("تحلیل  →  برنامه‌ریزی  →  اجرا", color = Muted, fontSize = 9.sp)
+                        FilledIconButton(onClick = onSend, enabled = input.isNotBlank() && !busy,
+                            colors = IconButtonDefaults.filledIconButtonColors(containerColor = Cyan, contentColor = Night),
+                            modifier = Modifier.size(48.dp)) {
+                            if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = Night, strokeWidth = 2.dp)
+                            else Icon(Icons.Default.ArrowUpward, "اجرای مأموریت")
+                        }
+                    }
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Text("دسترسی سریع", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                QuickAction("محاسبه", "یک محاسبه انجام بده", Modifier.weight(1f)) { onInput("این عبارت را محاسبه کن: 125 * (8 + 4)") }
+                QuickAction("تحلیل هدف", "برایم برنامه‌ریزی کن", Modifier.weight(1f)) { onInput("برای رسیدن به هدفم یک برنامه مرحله‌ای طراحی کن و پیش‌نیازها را مشخص کن.") }
+            }
+        }
+
         if (!latestReply.isNullOrBlank()) {
-            Surface(color = Panel, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-                Text(latestReply, color = Color(0xFFD5E4F0), fontSize = 12.sp, modifier = Modifier.padding(12.dp), maxLines = 3)
+            Surface(color = Color(0xFF102238), shape = RoundedCornerShape(20.dp),
+                border = androidx.foundation.BorderStroke(1.dp, Color(0xFF24445B)), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("آخرین خروجی هسته", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(latestReply, color = Color(0xFFD8E5F0), fontSize = 12.sp, lineHeight = 19.sp, maxLines = 5)
+                }
             }
         }
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel)
-            .border(1.dp, Color(0xFF28465D), RoundedCornerShape(20.dp)).padding(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(value = input, onValueChange = onInput, modifier = Modifier.weight(1f),
-                placeholder = { Text("با Mini صحبت کن...", color = Muted) }, maxLines = 3, colors = brainFieldColors(), shape = RoundedCornerShape(16.dp))
-            Spacer(Modifier.width(4.dp))
-            IconButton(onClick = onSend, enabled = input.isNotBlank() && !busy,
-                modifier = Modifier.size(48.dp).background(Cyan, CircleShape)) {
-                if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = Night, strokeWidth = 2.dp)
-                else Icon(Icons.Default.ArrowUpward, "ارسال", tint = Night)
-            }
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun CorePill(label: String, active: Boolean) {
+    Surface(color = if (active) Color(0xFF16414A) else Color(0xFF172A3D), shape = RoundedCornerShape(30.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (active) Color(0xFF4CC8C0) else Color(0xFF29445A))) {
+        Text(label, Modifier.padding(horizontal = 13.dp, vertical = 6.dp),
+            color = if (active) Mint else Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+    }
+}
+
+@Composable
+private fun MetricCard(title: String, value: String, detail: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier) {
+    Surface(modifier, color = Color(0xFF101F32), shape = RoundedCornerShape(19.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF233E55))) {
+        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Icon(icon, null, tint = Cyan, modifier = Modifier.size(19.dp))
+            Text(value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(title, color = Color(0xFFD1DFEA), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+            Text(detail, color = Muted, fontSize = 8.sp)
         }
-        Spacer(Modifier.height(10.dp))
+    }
+}
+
+@Composable
+private fun QuickAction(title: String, detail: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(modifier = modifier, onClick = onClick, color = Color(0xFF11253A),
+        shape = RoundedCornerShape(17.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF28465D))) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(detail, color = Muted, fontSize = 9.sp)
+        }
     }
 }
 
