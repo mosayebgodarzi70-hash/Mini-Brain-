@@ -39,7 +39,7 @@ class BrainEngine {
         val request = Request.Builder().url("$root/v1/chat/completions")
             .header("Authorization", "Bearer $apiKey")
             .post(body).build()
-        client.newCall(request).execute().use { response ->
+        return client.newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
             if (!response.isSuccessful) throw IllegalStateException("خطای سرور ${response.code}: ${raw.take(500)}")
             val json = JSONObject(raw)
