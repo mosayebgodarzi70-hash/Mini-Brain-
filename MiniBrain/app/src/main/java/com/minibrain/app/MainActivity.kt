@@ -112,12 +112,12 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
                             val saved = dao.recentMemories().map { it.content }
                             val answer = try {
                                 when {
-                                    localModelReady -> {
-                                        status = "پردازش با هوش مصنوعی روی گوشی"
-                                        localBrain.reply("حافظه کاربر:\n" + saved.joinToString("\n") + "\n\nدرخواست: " + question)
-                                    }
                                     url.isNotBlank() && apiKey.isNotBlank() && model.isNotBlank() -> withContext(Dispatchers.IO) {
                                         engine.onlineReply(url, apiKey, model, question, saved)
+                                    }
+                                    localModelReady -> {
+                                        status = "پردازش با مدل آفلاین اختیاری"
+                                        localBrain.reply("حافظه کاربر:\n" + saved.joinToString("\n") + "\n\nدرخواست: " + question)
                                     }
                                     else -> "برای اینکه همین‌جا پاسخ واقعی هوش مصنوعی دریافت کنی، فقط یک‌بار اتصال امن API را در تنظیمات کامل کن. مدل محلی لازم نیست نصب شود؛ پس از اتصال، پاسخ‌ها آنلاین دریافت می‌شوند."
                                 }
@@ -148,7 +148,8 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
                     }
                 }
                 else -> Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("هسته هوشمند", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    Text("اتصال هوش مصنوعی", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    Text("برای استفاده آنلاین نیازی به دانلود مدل روی گوشی نیست.", color = Mint, fontSize = 12.sp)
                     Text(localModelStatus, color = Muted)
                     if (localModelBusy) {
                         LinearProgressIndicator(progress = { localModelProgress / 100f }, modifier = Modifier.fillMaxWidth())
@@ -167,7 +168,7 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
                         }
                     }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Default.Downloading, null); Spacer(Modifier.width(8.dp))
-                        Text(if (localModelInstalled) "فعال‌سازی مدل آفلاین" else "دریافت مدل آفلاین (حدود ۳۲۹ مگابایت)")
+                        Text(if (localModelInstalled) "فعال‌سازی مدل آفلاین (اختیاری)" else "دریافت مدل آفلاین (اختیاری، حدود ۳۲۹ مگابایت)")
                     }
                     HorizontalDivider(color = Color(0xFF294057))
                     Text("اتصال به هوش مصنوعی آنلاین", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
