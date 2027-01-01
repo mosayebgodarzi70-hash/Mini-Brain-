@@ -1,4 +1,4 @@
-name: Build MiniBrain APK
+name: Build MiniBrain APK (Room 2.8.5)
 
 on:
   workflow_dispatch:
