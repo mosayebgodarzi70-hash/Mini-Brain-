@@ -77,8 +77,8 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
     var input by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("برای پاسخ هوشمند، اتصال آنلاین را یک‌بار تنظیم کن") }
-    var url by remember { mutableStateOf(initialUrl.ifBlank { "https://api.openai.com" }) }
-    var model by remember { mutableStateOf(initialModel.ifBlank { "gpt-4.1-mini" }) }
+    var url by remember { mutableStateOf(initialUrl.ifBlank { "https://generativelanguage.googleapis.com" }) }
+    var model by remember { mutableStateOf(initialModel.ifBlank { "gemini-3.8-flash" }) }
     var apiKey by remember { mutableStateOf(initialKey) }
     var testingConnection by remember { mutableStateOf(false) }
     var newMemory by remember { mutableStateOf("") }
@@ -150,8 +150,8 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
                     }
                 }
                 else -> Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("اتصال هوش مصنوعی", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                    Text("برای استفاده آنلاین نیازی به دانلود مدل روی گوشی نیست.", color = Mint, fontSize = 12.sp)
+                    Text("هوش مصنوعی رایگان", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    Text("اتصال Gemini با سهمیه رایگان؛ بدون اشتراک و بدون نصب مدل روی گوشی.", color = Mint, fontSize = 12.sp)
                     Text(localModelStatus, color = Muted)
                     if (localModelBusy) {
                         LinearProgressIndicator(progress = { localModelProgress / 100f }, modifier = Modifier.fillMaxWidth())
@@ -173,10 +173,10 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
                         Text(if (localModelInstalled) "فعال‌سازی مدل آفلاین (اختیاری)" else "دریافت مدل آفلاین (اختیاری، حدود ۳۲۹ مگابایت)")
                     }
                     HorizontalDivider(color = Color(0xFF294057))
-                    Text("اتصال به هوش مصنوعی آنلاین", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    OutlinedTextField(url, { url = it }, modifier = Modifier.fillMaxWidth(), label = { Text("آدرس پایه API") }, singleLine = true, colors = brainFieldColors())
-                    OutlinedTextField(model, { model = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام مدل") }, singleLine = true, colors = brainFieldColors())
-                    OutlinedTextField(apiKey, { apiKey = it }, modifier = Modifier.fillMaxWidth(), label = { Text("کلید API (رمزگذاری‌شده ذخیره می‌شود)") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), colors = brainFieldColors())
+                    Text("اتصال رایگان Gemini", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    OutlinedTextField(url, { url = it }, modifier = Modifier.fillMaxWidth(), label = { Text("سرور رایگان Gemini") }, singleLine = true, colors = brainFieldColors())
+                    OutlinedTextField(model, { model = it }, modifier = Modifier.fillMaxWidth(), label = { Text("مدل رایگان Gemini") }, singleLine = true, colors = brainFieldColors())
+                    OutlinedTextField(apiKey, { apiKey = it }, modifier = Modifier.fillMaxWidth(), label = { Text("کلید رایگان Gemini (رمزگذاری‌شده ذخیره می‌شود)") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), colors = brainFieldColors())
                     Button(onClick = { saveSettings(url.trim(), model.trim(), apiKey.trim()); status = "تنظیمات ذخیره شد" }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Default.Save, null); Spacer(Modifier.width(8.dp)); Text("ذخیره اتصال")
                     }
@@ -200,7 +200,7 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
                         Icon(Icons.Default.Wifi, null); Spacer(Modifier.width(8.dp))
                         Text(if (testingConnection) "در حال آزمایش اتصال..." else "آزمایش اتصال هوش مصنوعی")
                     }
-                    Text("کلید فقط روی دستگاه و در فضای رمزگذاری‌شده ذخیره می‌شود. برای پاسخ آنلاین، کلید معتبر API لازم است؛ اشتراک ChatGPT جایگزین آن نیست.", color = Muted, fontSize = 11.sp)
+                    Text("برای ساخت کلید رایگان Google AI Studio وارد aistudio.google.com شوید. کلید روی گوشی رمزگذاری می‌شود. اشتراک یا پرداخت لازم نیست؛ سهمیه رایگان محدود است و با تمام شدن آن پاسخ‌گویی متوقف می‌شود.", color = Muted, fontSize = 11.sp)
                     OutlinedButton(onClick = { scope.launch { dao.clearMessages(); status = "تاریخچه پاک شد" } }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Default.DeleteSweep, null); Spacer(Modifier.width(8.dp)); Text("پاک کردن تاریخچه")
                     }
