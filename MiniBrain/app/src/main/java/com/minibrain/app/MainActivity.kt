@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.security.crypto.EncryptedSharedPreferences
@@ -79,6 +80,7 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
     var url by remember { mutableStateOf(initialUrl.ifBlank { "https://api.openai.com" }) }
     var model by remember { mutableStateOf(initialModel.ifBlank { "gpt-4.1-mini" }) }
     var apiKey by remember { mutableStateOf(initialKey) }
+    var testingConnection by remember { mutableStateOf(false) }
     var newMemory by remember { mutableStateOf("") }
     var localModelInstalled by remember { mutableStateOf(LocalModelManager.isDownloaded(context)) }
     var localModelReady by remember { mutableStateOf(false) }
@@ -113,7 +115,7 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
                             val answer = try {
                                 when {
                                     url.isNotBlank() && apiKey.isNotBlank() && model.isNotBlank() -> withContext(Dispatchers.IO) {
-                                        engine.onlineReply(url, apiKey, model, question, saved)
+                                        engine.onlineReply(url, apiKey, model, question, saved, messages.takeLast(10).map { it.role to it.content })
                                     }
                                     localModelReady -> {
                                         status = "پردازش با مدل آفلاین اختیاری"
@@ -174,10 +176,31 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
                     Text("اتصال به هوش مصنوعی آنلاین", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     OutlinedTextField(url, { url = it }, modifier = Modifier.fillMaxWidth(), label = { Text("آدرس پایه API") }, singleLine = true, colors = brainFieldColors())
                     OutlinedTextField(model, { model = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام مدل") }, singleLine = true, colors = brainFieldColors())
-                    OutlinedTextField(apiKey, { apiKey = it }, modifier = Modifier.fillMaxWidth(), label = { Text("کلید API") }, singleLine = true, colors = brainFieldColors())
+                    OutlinedTextField(apiKey, { apiKey = it }, modifier = Modifier.fillMaxWidth(), label = { Text("کلید API (رمزگذاری‌شده ذخیره می‌شود)") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), colors = brainFieldColors())
                     Button(onClick = { saveSettings(url.trim(), model.trim(), apiKey.trim()); status = "تنظیمات ذخیره شد" }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Default.Save, null); Spacer(Modifier.width(8.dp)); Text("ذخیره اتصال")
                     }
+                    OutlinedButton(
+                        enabled = !testingConnection && apiKey.isNotBlank() && url.startsWith("https://") && model.isNotBlank(),
+                        onClick = {
+                            testingConnection = true
+                            scope.launch {
+                                status = try {
+                                    withContext(Dispatchers.IO) {
+                                        engine.onlineReply(url.trim(), apiKey.trim(), model.trim(), "فقط عبارت «اتصال برقرار است» را بنویس.", emptyList())
+                                    }
+                                    "اتصال هوش مصنوعی موفق بود"
+                                } catch (e: Exception) {
+                                    "آزمایش اتصال ناموفق: " + (e.message ?: "خطای نامشخص")
+                                }
+                                testingConnection = false
+                            }
+                        }, modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.Wifi, null); Spacer(Modifier.width(8.dp))
+                        Text(if (testingConnection) "در حال آزمایش اتصال..." else "آزمایش اتصال هوش مصنوعی")
+                    }
+                    Text("کلید فقط روی دستگاه و در فضای رمزگذاری‌شده ذخیره می‌شود. برای پاسخ آنلاین، کلید معتبر API لازم است؛ اشتراک ChatGPT جایگزین آن نیست.", color = Muted, fontSize = 11.sp)
                     OutlinedButton(onClick = { scope.launch { dao.clearMessages(); status = "تاریخچه پاک شد" } }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Default.DeleteSweep, null); Spacer(Modifier.width(8.dp)); Text("پاک کردن تاریخچه")
                     }
