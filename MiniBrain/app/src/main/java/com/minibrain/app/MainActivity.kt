@@ -91,7 +91,7 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
         Scaffold(containerColor = Night, topBar = {
             TopAppBar(colors = TopAppBarDefaults.topAppBarColors(containerColor = Night, titleContentColor = Color.White),
                 title = { Column {
-                    Text("MINI BRAIN", fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 18.sp)
+                    Text("xinny", fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontSize = 20.sp)
                     Text("PERSONAL INTELLIGENCE CORE", color = Muted, fontSize = 9.sp, letterSpacing = 1.4.sp)
                 } }, actions = { IconButton(onClick = { tab = 2 }) { Icon(Icons.Default.Tune, "تنظیمات", tint = Cyan) } })
         }, bottomBar = {
