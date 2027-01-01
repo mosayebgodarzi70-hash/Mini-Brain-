@@ -281,7 +281,7 @@ private fun HomeScreen(
 
         if (!latestReply.isNullOrBlank()) {
             Surface(color = Color(0xFF102238), shape = RoundedCornerShape(20.dp),
-                border = androidx.foundation.BorderStroke(1.dp, Color(0xFF24445B)), modifier = Modifier.fillMaxWidth()) {
+                border = BorderStroke(1.dp, Color(0xFF24445B)), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text("آخرین خروجی هسته", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Text(latestReply, color = Color(0xFFD8E5F0), fontSize = 12.sp, lineHeight = 19.sp, maxLines = 5)
