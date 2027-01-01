@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -201,7 +203,7 @@ private fun HomeScreen(
                 Text("مرکز فرماندهی", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
                 Text("MINI BRAIN  /  AUTONOMOUS CORE", color = Muted, fontSize = 9.sp, letterSpacing = 1.3.sp)
             }
-            Surface(color = Color(0xFF102B32), shape = RoundedCornerShape(50), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF276052))) {
+            Surface(color = Color(0xFF102B32), shape = RoundedCornerShape(50), border = BorderStroke(1.dp, Color(0xFF276052))) {
                 Row(Modifier.padding(horizontal = 11.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).background(if (busy) Cyan else Mint, CircleShape))
                     Spacer(Modifier.width(7.dp))
@@ -214,7 +216,7 @@ private fun HomeScreen(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
             color = Color(0xFF102238),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF24445B))
+            border = BorderStroke(1.dp, Color(0xFF24445B))
         ) {
             Box {
                 Canvas(Modifier.matchParentSize()) {
@@ -249,7 +251,7 @@ private fun HomeScreen(
                 Text("GOAL INPUT", color = Muted, fontSize = 9.sp, letterSpacing = 1.2.sp)
             }
             Surface(color = Color(0xFF101F32), shape = RoundedCornerShape(22.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF29465D))) {
+                border = BorderStroke(1.dp, Color(0xFF29465D))) {
                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = input, onValueChange = onInput, modifier = Modifier.fillMaxWidth(),
@@ -293,7 +295,7 @@ private fun HomeScreen(
 @Composable
 private fun CorePill(label: String, active: Boolean) {
     Surface(color = if (active) Color(0xFF16414A) else Color(0xFF172A3D), shape = RoundedCornerShape(30.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, if (active) Color(0xFF4CC8C0) else Color(0xFF29445A))) {
+        border = BorderStroke(1.dp, if (active) Color(0xFF4CC8C0) else Color(0xFF29445A))) {
         Text(label, Modifier.padding(horizontal = 13.dp, vertical = 6.dp),
             color = if (active) Mint else Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
     }
@@ -302,7 +304,7 @@ private fun CorePill(label: String, active: Boolean) {
 @Composable
 private fun MetricCard(title: String, value: String, detail: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier) {
     Surface(modifier, color = Color(0xFF101F32), shape = RoundedCornerShape(19.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF233E55))) {
+        border = BorderStroke(1.dp, Color(0xFF233E55))) {
         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Icon(icon, null, tint = Cyan, modifier = Modifier.size(19.dp))
             Text(value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
@@ -315,7 +317,7 @@ private fun MetricCard(title: String, value: String, detail: String, icon: andro
 @Composable
 private fun QuickAction(title: String, detail: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Surface(modifier = modifier, onClick = onClick, color = Color(0xFF11253A),
-        shape = RoundedCornerShape(17.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF28465D))) {
+        shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, Color(0xFF28465D))) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text(detail, color = Muted, fontSize = 9.sp)
