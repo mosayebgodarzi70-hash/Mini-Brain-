@@ -75,9 +75,9 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
     var tab by remember { mutableIntStateOf(0) }
     var input by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf("آماده دریافت فرمان") }
-    var url by remember { mutableStateOf(initialUrl) }
-    var model by remember { mutableStateOf(initialModel) }
+    var status by remember { mutableStateOf("برای پاسخ هوشمند، اتصال آنلاین را یک‌بار تنظیم کن") }
+    var url by remember { mutableStateOf(initialUrl.ifBlank { "https://api.openai.com" }) }
+    var model by remember { mutableStateOf(initialModel.ifBlank { "gpt-4.1-mini" }) }
     var apiKey by remember { mutableStateOf(initialKey) }
     var newMemory by remember { mutableStateOf("") }
     var localModelInstalled by remember { mutableStateOf(LocalModelManager.isDownloaded(context)) }
@@ -87,6 +87,7 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
     var localModelStatus by remember { mutableStateOf(if (localModelInstalled) "مدل روی گوشی موجود است" else "مدل آفلاین هنوز دریافت نشده") }
     val scope = rememberCoroutineScope()
     val latestReply = messages.lastOrNull { it.role == "assistant" }?.content
+    val onlineReady = url.isNotBlank() && apiKey.isNotBlank() && model.isNotBlank()
     MaterialTheme(colorScheme = darkColorScheme(primary = Cyan, secondary = Mint, background = Night, surface = Panel)) {
         Scaffold(containerColor = Night, topBar = {
             TopAppBar(colors = TopAppBarDefaults.topAppBarColors(containerColor = Night, titleContentColor = Color.White),
@@ -102,7 +103,7 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
             }
         }) { padding ->
             when (tab) {
-                0 -> HomeScreen(padding, status, busy, input, { input = it }, latestReply, memories.size, localModelReady) {
+                0 -> HomeScreen(padding, status, busy, input, { input = it }, latestReply, messages.takeLast(12), memories.size, onlineReady, localModelReady) {
                     val question = input.trim()
                     if (question.isNotBlank() && !busy) {
                         input = ""; busy = true; status = "در حال پردازش درخواست"
@@ -118,11 +119,11 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
                                     url.isNotBlank() && apiKey.isNotBlank() && model.isNotBlank() -> withContext(Dispatchers.IO) {
                                         engine.onlineReply(url, apiKey, model, question, saved)
                                     }
-                                    else -> engine.localReply(question, saved)
+                                    else -> "برای اینکه همین‌جا پاسخ واقعی هوش مصنوعی دریافت کنی، فقط یک‌بار اتصال امن API را در تنظیمات کامل کن. مدل محلی لازم نیست نصب شود؛ پس از اتصال، پاسخ‌ها آنلاین دریافت می‌شوند."
                                 }
                             } catch (e: Exception) { "موتور هوش مصنوعی فعلاً پاسخ‌گو نیست. " + (e.message ?: "خطای نامشخص") }
                             dao.addMessage(ChatMessage(role = "assistant", content = answer))
-                            status = if (localModelReady) "هوش مصنوعی محلی فعال" else if (url.isNotBlank() && apiKey.isNotBlank()) "پاسخ از موتور آنلاین" else "حالت پایه؛ مدل هوشمند هنوز فعال نیست"
+                            status = if (localModelReady) "هوش مصنوعی محلی فعال" else if (onlineReady) "پاسخ از موتور آنلاین" else "اتصال آنلاین هنوز تنظیم نشده است"
                             busy = false
                         }
                     }
@@ -188,7 +189,7 @@ private fun MiniBrainApp(dao: BrainDao, engine: BrainEngine, initialUrl: String,
 @Composable
 private fun HomeScreen(
     padding: PaddingValues, status: String, busy: Boolean, input: String, onInput: (String) -> Unit,
-    latestReply: String?, memoryCount: Int, localReady: Boolean, onSend: () -> Unit
+    latestReply: String?, conversation: List<ChatMessage>, memoryCount: Int, onlineReady: Boolean, localReady: Boolean, onSend: () -> Unit
 ) {
     val scroll = androidx.compose.foundation.rememberScrollState()
     Column(
@@ -207,7 +208,7 @@ private fun HomeScreen(
                 Row(Modifier.padding(horizontal = 11.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).background(if (busy) Cyan else Mint, CircleShape))
                     Spacer(Modifier.width(7.dp))
-                    Text(if (busy) "در حال اجرا" else "هسته آماده", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(if (busy) "در حال اجرا" else if (onlineReady) "هوش آنلاین متصل" else "آماده اتصال", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -242,7 +243,7 @@ private fun HomeScreen(
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             MetricCard("حافظه بلندمدت", "$memoryCount", "ذخیره", Icons.Default.Memory, Modifier.weight(1f))
-            MetricCard("موتور محلی", if (localReady) "فعال" else "خاموش", if (localReady) "روی دستگاه" else "نیازمند راه‌اندازی", Icons.Default.Bolt, Modifier.weight(1f))
+            MetricCard("هوش آنلاین", if (onlineReady) "متصل" else "آماده‌سازی", if (onlineReady) "بدون دانلود مدل" else "تنظیم اتصال در یک‌بار", Icons.Default.Bolt, Modifier.weight(1f))
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -279,14 +280,31 @@ private fun HomeScreen(
             }
         }
 
-        if (!latestReply.isNullOrBlank()) {
-            Surface(color = Color(0xFF102238), shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(1.dp, Color(0xFF24445B)), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("آخرین خروجی هسته", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Text(latestReply, color = Color(0xFFD8E5F0), fontSize = 12.sp, lineHeight = 19.sp, maxLines = 5)
+        if (conversation.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("گفت‌وگو با xinny", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                conversation.forEach { message ->
+                    val fromUser = message.role == "user"
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = if (fromUser) Color(0xFF123C4A) else Color(0xFF102238),
+                        shape = RoundedCornerShape(
+                            topStart = 18.dp, topEnd = 18.dp,
+                            bottomStart = if (fromUser) 18.dp else 5.dp,
+                            bottomEnd = if (fromUser) 5.dp else 18.dp
+                        ),
+                        border = BorderStroke(1.dp, if (fromUser) Color(0xFF286274) else Color(0xFF24445B))
+                    ) {
+                        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(if (fromUser) "شما" else "xinny · هوش مصنوعی",
+                                color = if (fromUser) Mint else Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text(message.content, color = Color(0xFFE2EDF5), fontSize = 12.sp, lineHeight = 19.sp)
+                        }
+                    }
                 }
             }
+        } else if (!latestReply.isNullOrBlank()) {
+            Text(latestReply, color = Color(0xFFD8E5F0), fontSize = 12.sp)
         }
         Spacer(Modifier.height(8.dp))
     }
